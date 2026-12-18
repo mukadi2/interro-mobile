@@ -15,15 +15,17 @@ src/
 ├─ components/
 │  ├─ auth-form.tsx         Formulaire partagé login/register
 │  └─ ui/                   Composants réutilisables (voir docs/SCREENS.md)
-├─ services/                LOGIQUE / ACCÈS AUX DONNÉES (seule couche à modifier pour Firebase)
-│  ├─ crud.ts               Service CRUD générique (aujourd'hui en mémoire)
+├─ services/                LOGIQUE / ACCÈS AUX DONNÉES (avec config/ et les hooks d’auth: seul code qui touche Firebase)
+│  ├─ crud.ts               Service CRUD générique sur Firestore (onSnapshot = temps réel)
 │  ├─ projects|sprints|tickets|bugs|team.ts   1 service par collection
-│  ├─ seed.ts               Données de démo
-│  ├─ auth.ts               Authentification simulée
-│  └─ storage.ts            Stockage des captures (simulé)
+│  ├─ auth.ts               Firebase Auth (Email, Google, GitHub via credential)
+│  └─ storage.ts            Firebase Storage (captures d'écran des bugs)
+├─ config/
+│  ├─ env.ts                Lecture du .env + détection des variables manquantes
+│  └─ firebase.ts           Initialisation unique: auth (persistance AsyncStorage), db, storage
 ├─ hooks/
 │  ├─ use-collection.ts     S'abonne à un service -> { items, loading, error } (temps réel)
-│  └─ use-social-auth.ts    Boutons Google / GitHub (simulés)
+│  └─ use-social-auth.ts    Compose use-google-auth.ts et use-github-auth.ts (OAuth expo-auth-session)
 ├─ context/auth-context.tsx Fournit l'utilisateur courant à toute l'app (useAuth)
 ├─ types/models.ts          Types + énumérations des 5 collections
 ├─ constants/               theme.ts (couleurs du gabarit Expo), palette.ts, status-colors.ts
@@ -34,14 +36,13 @@ src/
 
 ```
 Écran (src/app)  ──useCollection(service)──►  service.subscribe(cb)
-     │                                              │ (aujourd'hui : tableau en mémoire ;
-     │ service.create/update/remove                 │  demain : Firestore onSnapshot)
+     │                                              │ (abonnement temps réel :
+     │ service.create/update/remove                 │  Firestore onSnapshot)
      └──────────────────────────────────────────────┘
                 les écrans se remettent à jour tout seuls à chaque émission
 ```
 
-Règle d'or : **un écran n'importe jamais `firebase/*`**. Il parle uniquement aux services et aux hooks.
-C'est ce qui permettra de brancher Firebase en ne touchant que `src/services/`.
+Règle d'or : **un écran n'importe jamais `firebase/*`**. Il parle uniquement aux services et aux hooks (seuls `src/config`, `src/services` et les hooks d'auth touchent Firebase). Changer de backend ne toucherait donc que ces dossiers.
 
 ## Conventions
 

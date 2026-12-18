@@ -19,6 +19,6 @@ tickets  1──* bugs      (ticketId)
 
 Les listes affichent le nom lié (projet, développeur, ticket). Si l'élément référencé est supprimé, elles affichent « Projet supprimé » / « Ticket supprimé » / « Non assigné » (pas de suppression en cascade pour l'instant).
 
-## Données de démo
+## Données
 
-`src/services/seed.ts` : 2 projets, 3 membres, 2 sprints, 3 tickets, 1 bug. Les ids (`p1`, `m1`, `t1`…) sont fixes pour garder les liens valides. Modifiez-les librement pour vos démonstrations.
+Les collections sont vides au départ et se créent au premier ajout dans l'app. Pas de suppression en cascade : supprimer un projet ne supprime pas ses sprints (ils s'affichent avec « Projet supprimé »).

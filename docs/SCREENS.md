@@ -4,7 +4,7 @@
 
 | Route | Fichier | Rôle |
 |---|---|---|
-| `/login` | `src/app/(auth)/login.tsx` | Connexion Email + boutons Google / GitHub (simulés) |
+| `/login` | `src/app/(auth)/login.tsx` | Connexion Email + boutons Google / GitHub (OAuth + Firebase) |
 | `/register` | `src/app/(auth)/register.tsx` | Inscription (nom, email, mot de passe) |
 | `/` | `src/app/(app)/(tabs)/index.tsx` | Accueil : compteurs cliquables, barre d'avancement des tickets, accès Équipe, déconnexion |
 | `/projects` | `(tabs)/projects.tsx` | Liste des projets (+ bouton « + ») |
@@ -35,8 +35,8 @@ Appui sur une carte de liste = ouvrir le formulaire en modification (`?id=`). Bo
 
 ## Ajouter une nouvelle liste + formulaire (recette)
 
-1. Ajouter le type dans `src/types/models.ts` et ses données de démo dans `src/services/seed.ts`.
-2. Créer `src/services/<nom>.ts` : `export const <nom>Service = createCrudService<Type>('<nom>', seed...)`.
+1. Ajouter le type dans `src/types/models.ts`.
+2. Créer `src/services/<nom>.ts` : `export const <nom>Service = createCrudService<Type>('<nom>')`.
 3. Créer la liste en copiant `projects.tsx` (utilise `useCollection` + `ListScreen`).
 4. Créer le formulaire en copiant `forms/project.tsx` (utilise `FormScreen`, `Field`, `Chips`…).
 5. Ajouter un onglet dans le tableau `TABS` de `src/app/(app)/(tabs)/_layout.tsx` (5 maximum sur Android : sinon passer par un écran comme `team`).
@@ -45,3 +45,5 @@ Appui sur une carte de liste = ouvrir le formulaire en modification (`?id=`). Bo
 
 Chaque formulaire vérifie ses champs obligatoires dans `save()` et affiche l'erreur sous le champ (`error=`).
 Champs obligatoires : projet (nom, technologie), sprint (projet, objectif), ticket (titre), bug (description), membre (nom ; email valide s'il est rempli).
+
+5 bis. Ajouter la collection à `firestore.rules` (liste `['projects', …]`).

@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Collections de l'app: lecture/écriture réservées aux utilisateurs connectés
+    match /{collection}/{docId} {
+      allow read, write: if request.auth != null
+        && collection in ['projects', 'sprints', 'tickets', 'bugs', 'team'];
+    }
+  }
+}
