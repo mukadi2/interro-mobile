@@ -104,6 +104,7 @@ Vérification avant de livrer : `pnpm exec tsc --noEmit`.
 | [docs/SCREENS.md](docs/SCREENS.md) | Liste des écrans, routes, composants UI, comment ajouter un écran |
 | [docs/DATA_MODEL.md](docs/DATA_MODEL.md) | Les 5 collections, champs, relations, données de démo |
 | [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) | Configuration Firebase pas à pas (.env, Firestore, Storage, Auth Email/Google/GitHub), build, erreurs fréquentes |
+| [docs/BUILD_APK.md](docs/BUILD_APK.md) | Générer un APK avec EAS (variables d'environnement, Google Android) |
 | [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) | Répartition du travail à deux, git, checklist de défense orale |
 
 ## Notes techniques
