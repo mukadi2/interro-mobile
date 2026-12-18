@@ -65,21 +65,20 @@ Join our community of developers creating universal apps.
 Projet d'exposé (UPL – Faculté de Sciences Informatiques, BAC4 GL, *Langage de programmation mobile*).
 Application React Native (Expo SDK 58, Expo Router) pour gérer Projets, Sprints, Tickets, Bugs et Équipe.
 
-> **État actuel : maquette visuelle uniquement.** Aucune connexion Firebase.
-> Authentification simulée et données en mémoire (réinitialisées à chaque lancement).
-> Le branchement Firebase est prévu dans un second temps : voir [docs/FIREBASE_INTEGRATION.md](docs/FIREBASE_INTEGRATION.md).
+> **État : application complète**, branchée sur Firebase (Auth Email/Google/GitHub, Firestore temps réel, Storage).
+> Il suffit de remplir le fichier `.env` : voir [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md).
 
 ## Démarrage rapide
 
 ```bash
-pnpm install        # pnpm uniquement (pnpm-lock.yaml), pas npm
-pnpm start          # équivaut à: pnpm exec expo start
+pnpm install                 # pnpm uniquement (pnpm-lock.yaml), pas npm
+cp .env.example .env          # puis remplir les variables (voir docs/FIREBASE_SETUP.md)
+pnpm start -c                 # -c: vide le cache pour prendre en compte le .env
 ```
 
-Ouvrir avec Expo Go (Android/iOS) ou un émulateur. Connexion : **n'importe quel email + mot de passe**
-(ou les boutons Google / GitHub, simulés). Des données de démo sont préchargées.
+Ouvrir avec Expo Go (Android/iOS) ou un émulateur. **Email/mot de passe, Firestore et Storage marchent dans Expo Go ; Google et GitHub exigent un development build** (`pnpm exec expo run:android`).
 
-Vérifications avant de livrer : `pnpm exec tsc --noEmit` (l'erreur sur `@/global.css` disparaît une fois `expo start` lancé une fois, il génère `expo-env.d.ts`).
+Vérification avant de livrer : `pnpm exec tsc --noEmit`.
 
 ## Captures d'écran
 
@@ -104,8 +103,8 @@ Vérifications avant de livrer : `pnpm exec tsc --noEmit` (l'erreur sur `@/globa
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Structure des dossiers, couches, flux de données, conventions |
 | [docs/SCREENS.md](docs/SCREENS.md) | Liste des écrans, routes, composants UI, comment ajouter un écran |
 | [docs/DATA_MODEL.md](docs/DATA_MODEL.md) | Les 5 collections, champs, relations, données de démo |
-| [docs/FIREBASE_INTEGRATION.md](docs/FIREBASE_INTEGRATION.md) | Plan pas à pas pour brancher Firebase (Auth + Firestore + Storage) |
-| [docs/FILE_OWNERSHIP.md](docs/FILE_OWNERSHIP.md) | Quels fichiers créer/modifier pour chaque issue backend, règles anti-conflit git |
+| [docs/FIREBASE_SETUP.md](docs/FIREBASE_SETUP.md) | Configuration Firebase pas à pas (.env, Firestore, Storage, Auth Email/Google/GitHub), build, erreurs fréquentes |
+| [docs/BUILD_APK.md](docs/BUILD_APK.md) | Générer un APK avec EAS (variables d'environnement, Google Android) |
 | [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) | Répartition du travail à deux, git, checklist de défense orale |
 
 ## Notes techniques

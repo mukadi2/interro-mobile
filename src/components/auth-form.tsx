@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
+import { isFirebaseConfigured, missingFirebaseVars } from '@/config/env';
 import { Palette } from '@/constants/palette';
 import { useSocialAuth } from '@/hooks/use-social-auth';
 import { useTheme } from '@/hooks/use-theme';
@@ -22,6 +23,7 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const [loading, setLoading] = useState(false);
 
   const submit = async () => {
+    if (!isFirebaseConfigured) return setError('Firebase non configuré: remplissez le fichier .env (voir ci-dessus).');
     if (!email.trim() || !password) return setError('Email et mot de passe requis.');
     if (isRegister && !name.trim()) return setError('Le nom est requis.');
     setError(null);
@@ -48,6 +50,15 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               {isRegister ? 'Créez votre compte' : 'Connectez-vous pour gérer vos projets'}
             </ThemedText>
           </View>
+
+          {!isFirebaseConfigured ? (
+            <View style={[styles.warn, { backgroundColor: Palette.warning + '26' }]}>
+              <ThemedText type="smallBold">Configuration Firebase manquante</ThemedText>
+              <ThemedText type="small">
+                Copiez .env.example en .env puis renseignez: {missingFirebaseVars.join(', ')}. Relancez ensuite avec « pnpm start -c ».
+              </ThemedText>
+            </View>
+          ) : null}
 
           {isRegister ? <Field label="Nom" value={name} onChangeText={setName} placeholder="Jean Dupont" /> : null}
           <Field
@@ -95,5 +106,6 @@ export function AuthForm({ mode }: { mode: 'login' | 'register' }) {
 const styles = StyleSheet.create({
   container: { padding: 24, gap: 16, flexGrow: 1, justifyContent: 'center' },
   divider: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  warn: { borderRadius: 12, padding: 12, gap: 4 },
   line: { flex: 1, height: 1 },
 });

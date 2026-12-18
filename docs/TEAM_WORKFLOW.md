@@ -2,19 +2,16 @@
 
 Évaluation : **défense orale individuelle**. Chacun doit comprendre *tout* le projet, pas seulement sa partie.
 
-## Répartition suggérée
+## Répartition suggérée (maintenant que tout est branché)
 
 | Personne A | Personne B |
 |---|---|
-| Authentification (`(auth)`, `services/auth.ts`, `context`) | Équipe + Bugs (capture d'écran) |
-| Projets + Sprints | Tickets + Accueil (statistiques) |
-| Brancher Firebase Auth | Brancher Firestore + Storage |
-
-Un fichier = un seul auteur à la fois, pour éviter les conflits (surtout `_layout.tsx`, `models.ts`, `seed.ts`).
+| Configurer Firebase + .env, Firestore, règles | Configurer Google + GitHub (development build) |
+| Tester Projets, Sprints, Tickets | Tester Équipe, Bugs (captures), Accueil |
+| Captures d'écran du README | Préparation de la défense orale |
 
 ## Git
 
-- Fichiers par issue et règles anti-conflit : [FILE_OWNERSHIP.md](FILE_OWNERSHIP.md).
 - Branche par fonctionnalité : `git checkout -b feature/tickets`, puis fusion dans `main`.
 - Commits courts et clairs, en français ou en anglais mais de façon cohérente.
 - **Ne jamais commiter** `.env` ni de clés/secrets.

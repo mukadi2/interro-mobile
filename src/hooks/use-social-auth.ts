@@ -1,32 +1,15 @@
-import { useCallback, useState } from 'react';
+import { useGithubAuth } from './use-github-auth';
+import { useGoogleAuth } from './use-google-auth';
 
-import { authErrorMessage, authService } from '@/services/auth';
-
-/**
- * Boutons Google / GitHub (SIMULÉS pour la maquette).
- * La version réelle (expo-auth-session + Firebase) est décrite dans
- * docs/FIREBASE_INTEGRATION.md; l'interface du hook ne change pas.
- */
+/** Regroupe les connexions Google et GitHub pour le formulaire d'authentification. */
 export function useSocialAuth() {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const run = useCallback(async (provider: 'google' | 'github') => {
-    setError(null);
-    setBusy(true);
-    try {
-      await authService.signInSocial(provider);
-    } catch (e) {
-      setError(authErrorMessage(e));
-      setBusy(false);
-    }
-  }, []);
-
+  const google = useGoogleAuth();
+  const github = useGithubAuth();
   return {
-    signInWithGoogle: () => run('google'),
-    signInWithGithub: () => run('github'),
-    ready: true,
-    busy,
-    error,
+    signInWithGoogle: google.signIn,
+    signInWithGithub: github.signIn,
+    ready: google.ready && github.ready,
+    busy: google.busy || github.busy,
+    error: google.error ?? github.error,
   };
 }

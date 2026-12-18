@@ -1,46 +1,60 @@
-/**
- * Authentification SIMULÉE (maquette): aucun serveur, aucun vrai contrôle.
- * Tout email/mot de passe non vide est accepté; Google et GitHub connectent
- * un utilisateur fictif. Même API que la future version Firebase
- * (docs/FIREBASE_INTEGRATION.md).
- */
+import {
+  GithubAuthProvider,
+  GoogleAuthProvider,
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  signInWithCredential,
+  signInWithEmailAndPassword,
+  signOut,
+  updateProfile,
+  type User,
+} from 'firebase/auth';
+
+import { auth } from '@/config/firebase';
+
+/** Utilisateur exposé aux écrans (indépendant du SDK Firebase). */
 export type AppUser = { uid: string; displayName: string | null; email: string | null };
 
-let current: AppUser | null = null;
-const listeners = new Set<(u: AppUser | null) => void>();
-
-const setUser = (u: AppUser | null) => {
-  current = u;
-  listeners.forEach((l) => l(u));
-};
-const wait = (ms = 400) => new Promise((r) => setTimeout(r, ms)); // simule la latence réseau
+const toAppUser = (u: User): AppUser => ({ uid: u.uid, displayName: u.displayName, email: u.email });
 
 export const authService = {
   onChange(cb: (user: AppUser | null) => void) {
-    listeners.add(cb);
-    cb(current);
-    return () => {
-      listeners.delete(cb);
-    };
+    return onAuthStateChanged(auth, (u) => cb(u ? toAppUser(u) : null));
   },
-  async signInEmail(email: string, _password: string) {
-    await wait();
-    setUser({ uid: 'demo', displayName: email.split('@')[0] || 'Utilisateur', email: email.trim() });
+  async signInEmail(email: string, password: string) {
+    await signInWithEmailAndPassword(auth, email.trim(), password);
   },
-  async registerEmail(name: string, email: string, _password: string) {
-    await wait();
-    setUser({ uid: 'demo', displayName: name.trim() || null, email: email.trim() });
+  async registerEmail(name: string, email: string, password: string) {
+    const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+    if (name.trim()) await updateProfile(cred.user, { displayName: name.trim() });
   },
-  async signInSocial(provider: 'google' | 'github') {
-    await wait();
-    const label = provider === 'google' ? 'Google' : 'GitHub';
-    setUser({ uid: `demo-${provider}`, displayName: `Utilisateur ${label}`, email: `demo@${provider}.com` });
+  /** `idToken`: jeton OpenID obtenu via hooks/use-google-auth. */
+  async signInGoogle(idToken: string) {
+    await signInWithCredential(auth, GoogleAuthProvider.credential(idToken));
   },
-  async signOut() {
-    setUser(null);
+  /** `accessToken`: jeton OAuth GitHub obtenu via hooks/use-github-auth. */
+  async signInGithub(accessToken: string) {
+    await signInWithCredential(auth, GithubAuthProvider.credential(accessToken));
   },
+  signOut: () => signOut(auth),
 };
 
+/** Traduit les erreurs Firebase en messages lisibles pour l'utilisateur. */
 export function authErrorMessage(e: unknown): string {
-  return e instanceof Error ? e.message : 'Une erreur est survenue.';
+  const code = (e as { code?: string })?.code ?? '';
+  const map: Record<string, string> = {
+    'auth/invalid-credential': 'Email ou mot de passe incorrect.',
+    'auth/user-not-found': 'Aucun compte avec cet email.',
+    'auth/wrong-password': 'Mot de passe incorrect.',
+    'auth/invalid-email': 'Adresse email invalide.',
+    'auth/email-already-in-use': 'Cet email est déjà utilisé.',
+    'auth/weak-password': 'Mot de passe trop faible (6 caractères minimum).',
+    'auth/network-request-failed': 'Problème de connexion réseau.',
+    'auth/too-many-requests': 'Trop de tentatives, réessayez plus tard.',
+    'auth/operation-not-allowed': "Ce mode de connexion n'est pas activé dans la console Firebase.",
+    'auth/invalid-api-key': 'Clé API Firebase invalide: vérifiez le fichier .env.',
+    'auth/account-exists-with-different-credential':
+      'Un compte existe déjà avec cet email via une autre méthode de connexion.',
+  };
+  return map[code] ?? (e instanceof Error ? e.message : 'Une erreur est survenue.');
 }
