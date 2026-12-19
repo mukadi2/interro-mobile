@@ -1,6 +1,7 @@
 import * as Google from 'expo-auth-session/providers/google';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 
 import { env } from '@/config/env';
 import { authErrorMessage, authService } from '@/services/auth';
@@ -20,10 +21,13 @@ export function useGoogleAuth() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  // Pas de repli sur l'ID client Web pour Android/iOS: Google refuse (erreur 400 invalid_request)
+  // un ID Web avec la redirection native `<package>:/oauthredirect`. Il faut un ID client
+  // Android (package + SHA-1) ou iOS (bundle id).
   const [request, response, prompt] = Google.useIdTokenAuthRequest({
     webClientId: env.google.webClientId || FALLBACK,
-    androidClientId: env.google.androidClientId || env.google.webClientId || FALLBACK,
-    iosClientId: env.google.iosClientId || env.google.webClientId || FALLBACK,
+    androidClientId: env.google.androidClientId || FALLBACK,
+    iosClientId: env.google.iosClientId || FALLBACK,
   });
 
   useEffect(() => {
@@ -43,7 +47,15 @@ export function useGoogleAuth() {
 
   const signIn = useCallback(() => {
     setError(null);
-    if (!env.google.webClientId) return setError('EXPO_PUBLIC_GOOGLE_CLIENT_ID manquant dans .env');
+    if (Platform.OS === 'android' && !env.google.androidClientId) {
+      return setError('EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID manquant dans .env (ID client OAuth de type Android)');
+    }
+    if (Platform.OS === 'ios' && !env.google.iosClientId) {
+      return setError('EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID manquant dans .env (ID client OAuth de type iOS)');
+    }
+    if (Platform.OS === 'web' && !env.google.webClientId) {
+      return setError('EXPO_PUBLIC_GOOGLE_CLIENT_ID manquant dans .env');
+    }
     prompt();
   }, [prompt]);
 

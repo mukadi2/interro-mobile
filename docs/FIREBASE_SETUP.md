@@ -41,7 +41,7 @@ Activer « Adresse e-mail/Mot de passe ». Rien d'autre.
 ### Google
 1. Activer **Google** (renseigner l'email d'assistance).
 2. Variables : `EXPO_PUBLIC_GOOGLE_CLIENT_ID` = *ID client Web*. Il se trouve dans Firebase (Google > « Configuration du SDK Web » > ID client Web) ou Google Cloud Console > Identifiants.
-3. Build natif : créer aussi un ID client **Android** (nom du package + empreinte SHA-1 du keystore) et/ou **iOS** (bundle id), à placer dans `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` / `..._IOS_CLIENT_ID`.
+3. **Android/iOS : l'ID client natif est OBLIGATOIRE** (l'ID Web seul donne « Erreur 400 : invalid_request »). Créer dans Google Cloud Console > Identifiants un ID client **Android** (package `com.mukadi2.agileboard` + empreinte SHA-1 du keystore qui signe l'APK, voir `bunx eas-cli credentials` pour un build EAS) et/ou **iOS**, à placer dans `EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID` / `..._IOS_CLIENT_ID`.
 4. Si l'écran de consentement est en mode « Test », ajouter les comptes testeurs.
 
 ### GitHub
