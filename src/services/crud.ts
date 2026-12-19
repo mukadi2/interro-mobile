@@ -1,10 +1,10 @@
 import {
-  addDoc,
   collection,
   deleteDoc,
   doc,
   onSnapshot,
   serverTimestamp,
+  setDoc,
   updateDoc,
 } from 'firebase/firestore';
 
@@ -12,6 +12,31 @@ import { db } from '@/config/firebase';
 import type { Entity } from '@/types/models';
 
 export type Input<T extends Entity> = Omit<T, 'id' | 'createdAt'>;
+
+const SERVER_ACK_TIMEOUT_MS = 3000;
+
+/**
+ * Une écriture Firestore n'est « résolue » qu'après confirmation du serveur. Hors-ligne ou
+ * réseau lent, elle reste en attente alors que l'écriture locale est déjà faite et visible
+ * via onSnapshot. On attend donc la confirmation au plus 3 s: les vraies erreurs (règles de
+ * sécurité refusées…) arrivent vite et sont propagées; sinon on considère l'écriture
+ * acceptée (elle sera synchronisée dès que le réseau revient).
+ */
+function settle(write: Promise<unknown>): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(resolve, SERVER_ACK_TIMEOUT_MS);
+    write.then(
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      (err) => {
+        clearTimeout(timer);
+        reject(err);
+      },
+    );
+  });
+}
 
 /**
  * Service CRUD générique sur une collection Firestore.
@@ -39,14 +64,15 @@ export function createCrudService<T extends Entity>(name: string) {
       );
     },
     async create(data: Input<T>) {
-      const res = await addDoc(ref, { ...data, createdAt: serverTimestamp() });
-      return res.id;
+      const newRef = doc(ref); // id généré côté client, sans appel réseau
+      await settle(setDoc(newRef, { ...data, createdAt: serverTimestamp() }));
+      return newRef.id;
     },
     async update(id: string, data: Partial<Input<T>>) {
-      await updateDoc(doc(db, name, id), data as Record<string, unknown>);
+      await settle(updateDoc(doc(db, name, id), data as Record<string, unknown>));
     },
     async remove(id: string) {
-      await deleteDoc(doc(db, name, id));
+      await settle(deleteDoc(doc(db, name, id)));
     },
   };
 }
